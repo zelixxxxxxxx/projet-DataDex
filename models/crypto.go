@@ -7,3 +7,6 @@ type Crypto struct {
 	SignedChangeRate  float64 `json:"signed_change_rate"`
 	AccTradeVolume24h float64 `json:"acc_trade_volume_24h"`
 }
+type Favorite struct {
+	Market string `json:"market"`
+}
