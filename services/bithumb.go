@@ -149,3 +149,30 @@ func SearchMarkets(query string) ([]BithumbMarket, error) {
 
 	return results, nil
 }
+
+// Rechercher une cryptomonnaie par son nom ou son symbole
+func RechercherMarches(recherche string) ([]BithumbMarket, error) {
+	marches, err := GetMarkets()
+	if err != nil {
+		return nil, err
+	}
+
+	recherche = strings.ToLower(strings.TrimSpace(recherche))
+
+	if recherche == "" {
+		return []BithumbMarket{}, nil
+	}
+
+	var resultats []BithumbMarket
+
+	for _, marche := range marches {
+		nom := strings.ToLower(marche.EnglishName)
+		symbole := strings.ToLower(marche.Market)
+
+		if strings.Contains(nom, recherche) || strings.Contains(symbole, recherche) {
+			resultats = append(resultats, marche)
+		}
+	}
+
+	return resultats, nil
+}

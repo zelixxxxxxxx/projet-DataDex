@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cryptonix Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- BARRE LATERALE -->
+    <aside class="sidebar">
+
+        <div class="logo">🌐 Cryptonix</div>
+
+        <nav>
+            <a class="active" href="#">▦ Dashboard</a>
+            <a href="#">⌁ Portfolio</a>
+            <a href="#">▤ Actif</a>
+            <a href="#">♙ Wallet</a>
+            <a href="#">▱ Transaction</a>
+            <a href="#">♧ Data API</a>
+            <a href="#">◎ Staking Calculator</a>
+        </nav>
+
+        <div class="premium">
+            <div class="medal">🏅</div>
+            <h3>Unlock Premium</h3>
+            <p>Upgrade for advanced<br>analytics on audience</p>
+            <button>Upgrade Now</button>
+        </div>
+
+    </aside>
+
+
+    <!-- CONTENU PRINCIPAL -->
+    <main class="main">
+
+        <header class="topbar">
+            <h1>Dashboard</h1>
+
+            <div class="profile">
+                <button>⌕</button>
+                <button>♧</button>
+                <button>👨🏻‍💼</button>
+            </div>
+        </header>
+
+
+        <section class="content">
+            <div class="recherche-site">
+                <input id="recherche-crypto" type="search" placeholder="Rechercher une cryptomonnaie (ex. bitcoin, ETH)">
+                <span id="etat-chargement">Chargement des données Bithumb...</span>
+            </div>
+
+            <!-- CARTES CRYPTOMONNAIES : remplies par le JS -->
+            <div class="coin-grid" id="coin-grid"></div>
+
+
+            <!-- PARTIE CENTRALE -->
+            <div class="dashboard-grid">
+
+                <!-- GRAPHIQUE -->
+                <section class="panel chart-panel">
+
+                    <div class="section-header">
+                        <div>
+                            <p class="muted" id="last-update">Dernière mise à jour</p>
+                            <h3 id="chart-name">Bitcoin Cash (BCH)</h3>
+                        </div>
+
+                        <div class="filters">
+                            <button>24H⌄</button>
+                            <button>Proof of Work⌄</button>
+                            <button>Aug⌄</button>
+                        </div>
+                    </div>
+
+                    <h2 class="chart-price"><span id="chart-price"></span> <small id="chart-change"></small></h2>
+
+                    <div class="chart">
+
+                        <div class="prices" id="chart-prices"></div>
+
+                        <div class="chart-content">
+
+                            <div class="lines">
+                                <i></i><i></i><i></i><i></i><i></i>
+                            </div>
+
+                            <!-- bougies générées par le JS -->
+                            <div class="candles" id="candles"></div>
+
+                        </div>
+
+                        <div class="months">
+                            <span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span>
+                            <span>May</span><span>Jun</span><span>Jul</span><span>Aug</span>
+                            <span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span>
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- TRANSACTIONS -->
+                <section class="panel transactions">
+
+                    <div class="section-header">
+                        <h3>Informations</h3>
+                        <button>View all</button>
+                    </div>
+
+                    <div id="transactions"></div>
+
+                </section>
+
+
+                <!-- TABLEAU DES MARCHES -->
+                <section class="panel market">
+
+                    <div class="section-header">
+                        <h3>Marché des cryptomonnaies</h3>
+
+                        <div class="filters">
+                            <button>All</button>
+                            <button>Meta</button>
+                            <button>Gaming</button>
+                        </div>
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Actif</th>
+                                <th>Catégorie</th>
+                                <th>Prix</th>
+                                <th>Volume 24h</th>
+                                <th>Variation 24h</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="market-body"></tbody>
+                    </table>
+
+                </section>
+
+
+                <!-- GAINS -->
+                <section class="panel earnings">
+
+                    <h3>Portefeuille personnel</h3>
+
+                    <div class="earning-card holding">
+                        <p>Holding</p>
+                        <h2 id="holding">$0.00</h2>
+                        <span>Jan &nbsp; Feb &nbsp; Mar</span>
+                    </div>
+
+                    <div class="earning-card profits">
+                        <p>Monthly Profits</p>
+                        <h2 id="profits">$0.00</h2>
+                        <span>Weekly</span>
+                    </div>
+
+                </section>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<script>
+/* Connexion du dashboard au backend Go de CryptoDex */
+const API = "/api";
+const ACTUALISATION_MS = 30000;
+const $ = id => document.getElementById(id);
+
+let marches = [];
+let cryptos = [];
+let favoris = [];
+
+const symbole = marche => marche.market.split("-").pop();
+const prix = valeur => Number(valeur).toLocaleString("fr-FR", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 8
+}) + " ₩";
+const pourcentage = valeur => (valeur >= 0 ? "+" : "") +
+    (Number(valeur) * 100).toFixed(2) + "%";
+
+async function recupererJSON(url, options = {}) {
+    const reponse = await fetch(url, options);
+    if (!reponse.ok) {
+        const message = await reponse.text();
+        throw new Error(message || "Erreur HTTP " + reponse.status);
+    }
+    return reponse.json();
+}
+
+async function chargerFavoris() {
+    try {
+        favoris = await recupererJSON(API + "/favorites");
+    } catch (erreur) {
+        console.warn("Favoris indisponibles :", erreur);
+        favoris = [];
+    }
+}
+
+async function changerFavori(market) {
+    const dejaFavori = favoris.some(f => f.market === market);
+    const reponse = await fetch(API + "/favorites" +
+        (dejaFavori ? "?market=" + encodeURIComponent(market) : ""), {
+        method: dejaFavori ? "DELETE" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: dejaFavori ? undefined : JSON.stringify({ market })
+    });
+    if (!reponse.ok) throw new Error("Impossible de modifier le favori");
+    await chargerFavoris();
+    afficherMarches();
+}
+
+async function chargerDonnees() {
+    $("etat-chargement").textContent = "Récupération des données Bithumb...";
+    try {
+        marches = await recupererJSON(API + "/markets");
+        // On limite la liste affichée pour éviter de multiplier les appels à l'API.
+        const marchesKRW = marches.filter(m => m.market.startsWith("KRW-")).slice(0, 20);
+        cryptos = (await Promise.all(marchesKRW.map(async marche => {
+            try {
+                const donnees = await recupererJSON(API + "/ticker?market=" +
+                    encodeURIComponent(marche.market));
+                if (!donnees.length) return null;
+                return { ...marche, ...donnees[0] };
+            } catch (erreur) {
+                console.warn("Prix indisponible pour", marche.market, erreur);
+                return null;
+            }
+        }))).filter(Boolean);
+
+        await chargerFavoris();
+        afficherCartes();
+        afficherMarches();
+        await afficherGraphique();
+        $("etat-chargement").textContent =
+            "Données réelles Bithumb • Mise à jour : " +
+            new Date().toLocaleTimeString("fr-FR");
+    } catch (erreur) {
+        console.error(erreur);
+        $("etat-chargement").textContent =
+            "Impossible de charger les données. Vérifie que le serveur Go est lancé.";
+    }
+}
+
+function afficherCartes() {
+    const selection = cryptos.slice(0, 4);
+    $("coin-grid").innerHTML = selection.map(crypto => {
+        const nom = crypto.english_name || crypto.korean_name || crypto.market;
+        const code = symbole(crypto);
+        const variation = Number(crypto.signed_change_rate);
+        return `
+        <article class="coin">
+            <div class="coin-header">
+                <div><h3>${nom}</h3><p>${code} / KRW</p></div>
+                <span>●</span>
+            </div>
+            <h2>${prix(crypto.trade_price)}</h2>
+            <p>${prix(crypto.acc_trade_volume_24h)} volume
+                <b class="${variation < 0 ? "red" : ""}">${pourcentage(variation)}</b>
+            </p>
+        </article>`;
+    }).join("");
+}
+
+function afficherMarches() {
+    const recherche = ($("recherche-crypto").value || "").trim().toLowerCase();
+    const resultats = cryptos.filter(crypto =>
+        (crypto.english_name || "").toLowerCase().includes(recherche) ||
+        crypto.market.toLowerCase().includes(recherche) ||
+        (crypto.korean_name || "").toLowerCase().includes(recherche)
+    );
+
+    $("market-body").innerHTML = resultats.map(crypto => {
+        const variation = Number(crypto.signed_change_rate);
+        const estFavori = favoris.some(f => f.market === crypto.market);
+        return `<tr>
+            <td><button class="bouton-favori" data-marche="${crypto.market}" title="Favori">${estFavori ? "★" : "☆"}</button>
+                ${crypto.english_name || crypto.market} (${symbole(crypto)})</td>
+            <td>Cryptomonnaie</td>
+            <td>${prix(crypto.trade_price)}</td>
+            <td>${prix(crypto.acc_trade_volume_24h)}</td>
+            <td class="${variation < 0 ? "red" : "green"}">${pourcentage(variation)}</td>
+        </tr>`;
+    }).join("");
+
+    document.querySelectorAll(".bouton-favori").forEach(bouton => {
+        bouton.addEventListener("click", async () => {
+            try { await changerFavori(bouton.dataset.marche); }
+            catch (erreur) { alert(erreur.message); }
+        });
+    });
+}
+
+async function afficherGraphique() {
+    const bitcoin = cryptos.find(c => c.market === "KRW-BTC") || cryptos[0];
+    if (!bitcoin) return;
+
+    $("chart-name").textContent = bitcoin.english_name || bitcoin.market;
+    $("chart-price").textContent = prix(bitcoin.trade_price);
+    $("chart-change").textContent = pourcentage(bitcoin.signed_change_rate);
+    $("chart-change").className = Number(bitcoin.signed_change_rate) < 0 ? "red" : "";
+
+    const bougies = await recupererJSON(API + "/candles?market=" +
+        encodeURIComponent(bitcoin.market) + "&count=30");
+    const valeurs = bougies.slice().reverse();
+    if (!valeurs.length) return;
+
+    const maximum = Math.max(...valeurs.map(b => b.high_price));
+    const minimum = Math.min(...valeurs.map(b => b.low_price));
+    const amplitude = maximum - minimum || 1;
+
+    $("chart-prices").innerHTML = [0,1,2,3,4].map(i =>
+        `<span>${prix(maximum - amplitude * i / 4)}</span>`).join("");
+
+    $("candles").innerHTML = valeurs.map(b => {
+        const hausse = b.trade_price >= b.opening_price;
+        const haut = ((maximum - Math.max(b.opening_price, b.trade_price)) / amplitude) * 100;
+        const hauteur = Math.max(
+            Math.abs(b.trade_price - b.opening_price) / amplitude * 100, 1
+        );
+        return `<i class="${hausse ? "up" : "down"}"
+            style="margin-top:${haut}%;height:${hauteur}%"></i>`;
+    }).join("");
+}
+
+$("recherche-crypto").addEventListener("input", afficherMarches);
+
+// Les transactions et gains personnels ne sont pas fournis par Bithumb.
+// On affiche une explication au lieu d'inventer des valeurs.
+$("transactions").innerHTML = "<p class='muted'>Aucune transaction : cette API fournit les données de marché, pas un portefeuille personnel.</p>";
+$("holding").textContent = "Non disponible";
+$("profits").textContent = "Non disponible";
+
+chargerDonnees();
+setInterval(chargerDonnees, ACTUALISATION_MS);
+</script>
+
+</body>
+</html>

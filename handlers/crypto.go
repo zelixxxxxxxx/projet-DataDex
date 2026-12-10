@@ -128,3 +128,21 @@ func CandlesHandler(w http.ResponseWriter, r *http.Request) {
 
 	sendJSON(w, candles)
 }
+
+// Rechercher des cryptomonnaies
+func RechercheHandler(w http.ResponseWriter, r *http.Request) {
+	recherche := r.URL.Query().Get("q")
+
+	if recherche == "" {
+		http.Error(w, "Le terme de recherche est obligatoire", http.StatusBadRequest)
+		return
+	}
+
+	resultats, err := services.RechercherMarches(recherche)
+	if err != nil {
+		http.Error(w, "Impossible d'effectuer la recherche", http.StatusInternalServerError)
+		return
+	}
+
+	sendJSON(w, resultats)
+}
