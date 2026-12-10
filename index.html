@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -11,9 +12,7 @@
 
 <div class="app">
 
-    <!-- BARRE LATERALE -->
     <aside class="sidebar">
-
         <div class="logo">🌐 Cryptonix</div>
 
         <nav>
@@ -32,11 +31,8 @@
             <p>Upgrade for advanced<br>analytics on audience</p>
             <button>Upgrade Now</button>
         </div>
-
     </aside>
 
-
-    <!-- CONTENU PRINCIPAL -->
     <main class="main">
 
         <header class="topbar">
@@ -49,23 +45,18 @@
             </div>
         </header>
 
-
         <section class="content">
 
-            <!-- CARTES CRYPTOMONNAIES : remplies par le JS -->
             <div class="coin-grid" id="coin-grid"></div>
 
-
-            <!-- PARTIE CENTRALE -->
             <div class="dashboard-grid">
 
-                <!-- GRAPHIQUE -->
                 <section class="panel chart-panel">
 
                     <div class="section-header">
                         <div>
-                            <p class="muted" id="last-update">Last Update</p>
-                            <h3 id="chart-name">Bitcoin Cash (BCH)</h3>
+                            <p class="muted" id="last-update">Waiting for API...</p>
+                            <h3 id="chart-name">Waiting for data</h3>
                         </div>
 
                         <div class="filters">
@@ -75,7 +66,10 @@
                         </div>
                     </div>
 
-                    <h2 class="chart-price"><span id="chart-price"></span> <small id="chart-change"></small></h2>
+                    <h2 class="chart-price">
+                        <span id="chart-price">--</span>
+                        <small id="chart-change"></small>
+                    </h2>
 
                     <div class="chart">
 
@@ -87,23 +81,23 @@
                                 <i></i><i></i><i></i><i></i><i></i>
                             </div>
 
-                            <!-- bougies générées par le JS -->
                             <div class="candles" id="candles"></div>
 
                         </div>
 
                         <div class="months">
-                            <span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span>
-                            <span>May</span><span>Jun</span><span>Jul</span><span>Aug</span>
-                            <span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span>
+                            <span>Jan</span><span>Feb</span>
+                            <span>Mar</span><span>Apr</span>
+                            <span>May</span><span>Jun</span>
+                            <span>Jul</span><span>Aug</span>
+                            <span>Sep</span><span>Oct</span>
+                            <span>Nov</span><span>Dec</span>
                         </div>
 
                     </div>
 
                 </section>
 
-
-                <!-- TRANSACTIONS -->
                 <section class="panel transactions">
 
                     <div class="section-header">
@@ -115,8 +109,6 @@
 
                 </section>
 
-
-                <!-- TABLEAU DES MARCHES -->
                 <section class="panel market">
 
                     <div class="section-header">
@@ -145,21 +137,19 @@
 
                 </section>
 
-
-                <!-- GAINS -->
                 <section class="panel earnings">
 
                     <h3>My Earnings</h3>
 
                     <div class="earning-card holding">
                         <p>Holding</p>
-                        <h2 id="holding">$0.00</h2>
+                        <h2 id="holding">--</h2>
                         <span>Jan &nbsp; Feb &nbsp; Mar</span>
                     </div>
 
                     <div class="earning-card profits">
                         <p>Monthly Profits</p>
-                        <h2 id="profits">$0.00</h2>
+                        <h2 id="profits">--</h2>
                         <span>Weekly</span>
                     </div>
 
@@ -173,147 +163,195 @@
 
 </div>
 
-
 <script>
-/* =====================================================
-   1) CONFIG : à adapter à TON API
-   ===================================================== */
-const API_URL = "https://ton-api.com/dashboard";   // <-- mets ton URL ici
-const REFRESH_MS = 30000;                          // rafraîchit toutes les 30 s
 
-/* =====================================================
-   2) ADAPTATEUR : transforme la réponse de ton API
-      au format attendu par la page.
-      C'est la SEULE fonction à modifier selon ton API.
-      Format attendu en sortie :
-      {
-        coins:        [{ symbol, name, amount, value, change }],
-        chart:        { name, price, change, candles: [{o,h,l,c}] },
-        transactions: [{ symbol, name, type, qty, date }],
-        market:       [{ symbol, category, price, volume, change }],
-        earnings:     { holding, profits }
-      }
-   ===================================================== */
-function adapt(json) {
-    return json; // <-- si ton API renvoie déjà ce format, rien à changer
-}
+const API_URL = "";
 
-/* =====================================================
-   3) OUTILS
-   ===================================================== */
-const ICONS = { BTC: "₿", ETH: "♦", SOL: "◎", ALGO: "Λ", AVAX: "Λ" };
-const CLASSES = { BTC: "bitcoin", ETH: "ethereum", SOL: "solana", ALGO: "algorand" };
-const TX_CLASSES = { BTC: "btc", ETH: "eth", SOL: "sol", AVAX: "avax" };
+const REFRESH_INTERVAL = 30000;
+
+const ICONS = {
+    BTC: "₿",
+    ETH: "♦",
+    SOL: "◎",
+    ALGO: "Λ",
+    AVAX: "Λ"
+};
+
+const CLASSES = {
+    BTC: "bitcoin",
+    ETH: "ethereum",
+    SOL: "solana",
+    ALGO: "algorand"
+};
+
+const TX_CLASSES = {
+    BTC: "btc",
+    ETH: "eth",
+    SOL: "sol",
+    AVAX: "avax"
+};
 
 const $ = id => document.getElementById(id);
-const money = (n, d = 2) => "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
-const pct = n => (n > 0 ? "+" : "") + Number(n).toFixed(2) + "%";
-const redIf = n => (n < 0 ? "red" : "");
 
-/* =====================================================
-   4) AFFICHAGE
-   ===================================================== */
-function renderCoins(coins) {
-    $("coin-grid").innerHTML = coins.map(c => `
-        <div class="coin ${CLASSES[c.symbol] || ""}">
-            <div class="coin-header">
-                <div>
-                    <h3>${c.name}</h3>
-                    <p>${c.symbol} / USDT</p>
-                </div>
-                <span>${ICONS[c.symbol] || "●"}</span>
-            </div>
-            <h2>${c.amount}</h2>
-            <p>${money(c.value)} <b class="${redIf(c.change)}">${pct(c.change)}</b></p>
-        </div>
-    `).join("");
-}
+const money = (value, decimals = 2) => {
+    if (!Number.isFinite(Number(value))) return "--";
 
-function renderChart(chart) {
-    $("chart-name").textContent = chart.name;
-    $("chart-price").textContent = money(chart.price, 4);
+    return "$" + Number(value).toLocaleString("en-US", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+    });
+};
 
-    const change = $("chart-change");
-    change.textContent = pct(chart.change);
-    change.className = redIf(chart.change);
+const percentage = value => {
+    if (!Number.isFinite(Number(value))) return "--";
 
-    const highs = chart.candles.map(k => k.h);
-    const lows = chart.candles.map(k => k.l);
-    const max = Math.max(...highs);
-    const min = Math.min(...lows);
-    const range = (max - min) || 1;
+    return (value > 0 ? "+" : "") + Number(value).toFixed(2) + "%";
+};
 
-    // axe des prix (5 graduations, de haut en bas)
-    $("chart-prices").innerHTML = [0, 1, 2, 3, 4]
-        .map(i => `<span>${money(max - (range * i) / 4, 0)}</span>`).join("");
+async function fetchAPI() {
+    if (!API_URL) {
+        $("last-update").textContent = "API non configurée";
+        return;
+    }
 
-    // bougies : hauteur et position en % de la zone du graphique
-    $("candles").innerHTML = chart.candles.map(k => {
-        const up = k.c >= k.o;
-        const top = ((max - Math.max(k.o, k.c)) / range) * 100;
-        const height = Math.max((Math.abs(k.c - k.o) / range) * 100, 1);
-        return `<i class="${up ? "up" : "down"}" style="margin-top:${top}%;height:${height}%"></i>`;
-    }).join("");
-}
-
-function renderTransactions(list) {
-    $("transactions").innerHTML = list.map(t => `
-        <div class="transaction ${TX_CLASSES[t.symbol] || ""}">
-            <span>${ICONS[t.symbol] || "●"}</span>
-            <div>
-                <h4>${t.name}</h4>
-                <small class="${t.type === "Sell" ? "red" : ""}">${t.type}</small>
-            </div>
-            <div class="amount">
-                <h4>${t.qty} ${t.symbol}</h4>
-                <small>${t.date}</small>
-            </div>
-        </div>
-    `).join("");
-}
-
-function renderMarket(rows) {
-    $("market-body").innerHTML = rows.map(m => `
-        <tr>
-            <td>${ICONS[m.symbol] || "●"} ${m.symbol}</td>
-            <td>${m.category}</td>
-            <td>${money(m.price)}</td>
-            <td>${m.volume}</td>
-            <td class="${m.change < 0 ? "red" : "green"}">${pct(m.change)}</td>
-        </tr>
-    `).join("");
-}
-
-function renderEarnings(e) {
-    $("holding").textContent = money(e.holding);
-    $("profits").textContent = money(e.profits);
-}
-
-/* =====================================================
-   5) CHARGEMENT DES DONNEES
-   ===================================================== */
-async function loadData() {
     try {
-        const res = await fetch(API_URL);
-        if (!res.ok) throw new Error("HTTP " + res.status);
+        const response = await fetch(API_URL, {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        });
 
-        const data = adapt(await res.json());
+        if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+        }
 
-        renderCoins(data.coins);
-        renderChart(data.chart);
-        renderTransactions(data.transactions);
-        renderMarket(data.market);
-        renderEarnings(data.earnings);
+        const data = await response.json();
 
-        $("last-update").textContent = "Last Update - " + new Date().toLocaleTimeString("fr-FR");
-    } catch (err) {
-        console.error("Erreur API :", err);
-        $("last-update").textContent = "Erreur de chargement des données";
+        displayDashboard(data);
+
+        $("last-update").textContent =
+            "Last Update - " + new Date().toLocaleTimeString("fr-FR");
+
+    } catch (error) {
+        console.error("API Error:", error);
+        $("last-update").textContent = "API connection error";
     }
 }
 
-loadData();
-setInterval(loadData, REFRESH_MS);
+function displayDashboard(data) {
+
+    if (Array.isArray(data.coins)) {
+        $("coin-grid").innerHTML = data.coins.map(coin => `
+            <div class="coin ${CLASSES[coin.symbol] || ""}">
+                <div class="coin-header">
+                    <div>
+                        <h3>${coin.name ?? ""}</h3>
+                        <p>${coin.symbol ?? ""} / USDT</p>
+                    </div>
+                    <span>${ICONS[coin.symbol] || "●"}</span>
+                </div>
+
+                <h2>${coin.amount ?? "--"}</h2>
+
+                <p>
+                    ${money(coin.value)}
+                    <b class="${Number(coin.change) < 0 ? "red" : ""}">
+                        ${percentage(coin.change)}
+                    </b>
+                </p>
+            </div>
+        `).join("");
+    }
+
+    if (data.chart) {
+        const chart = data.chart;
+
+        $("chart-name").textContent = chart.name ?? "";
+        $("chart-price").textContent = money(chart.price, 4);
+        $("chart-change").textContent = percentage(chart.change);
+
+        $("chart-change").className =
+            Number(chart.change) < 0 ? "red" : "green";
+
+        if (Array.isArray(chart.candles) && chart.candles.length) {
+
+            const max = Math.max(...chart.candles.map(c => Number(c.h)));
+            const min = Math.min(...chart.candles.map(c => Number(c.l)));
+            const range = max - min || 1;
+
+            $("chart-prices").innerHTML = [0, 1, 2, 3, 4]
+                .map(i => `
+                    <span>${money(max - range * i / 4, 0)}</span>
+                `).join("");
+
+            $("candles").innerHTML = chart.candles.map(candle => {
+
+                const open = Number(candle.o);
+                const close = Number(candle.c);
+
+                const top =
+                    (max - Math.max(open, close)) / range * 100;
+
+                const height = Math.max(
+                    Math.abs(close - open) / range * 100,
+                    1
+                );
+
+                return `
+                    <i
+                        class="${close >= open ? "up" : "down"}"
+                        style="margin-top:${top}%;height:${height}%"
+                    ></i>
+                `;
+            }).join("");
+        }
+    }
+
+    if (Array.isArray(data.transactions)) {
+        $("transactions").innerHTML = data.transactions.map(t => `
+            <div class="transaction ${TX_CLASSES[t.symbol] || ""}">
+                <span>${ICONS[t.symbol] || "●"}</span>
+
+                <div>
+                    <h4>${t.name ?? ""}</h4>
+                    <small class="${t.type === "Sell" ? "red" : ""}">
+                        ${t.type ?? ""}
+                    </small>
+                </div>
+
+                <div class="amount">
+                    <h4>${t.qty ?? ""} ${t.symbol ?? ""}</h4>
+                    <small>${t.date ?? ""}</small>
+                </div>
+            </div>
+        `).join("");
+    }
+
+    if (Array.isArray(data.market)) {
+        $("market-body").innerHTML = data.market.map(m => `
+            <tr>
+                <td>${ICONS[m.symbol] || "●"} ${m.symbol ?? ""}</td>
+                <td>${m.category ?? ""}</td>
+                <td>${money(m.price)}</td>
+                <td>${m.volume ?? ""}</td>
+                <td class="${Number(m.change) < 0 ? "red" : "green"}">
+                    ${percentage(m.change)}
+                </td>
+            </tr>
+        `).join("");
+    }
+
+    if (data.earnings) {
+        $("holding").textContent = money(data.earnings.holding);
+        $("profits").textContent = money(data.earnings.profits);
+    }
+}
+
+fetchAPI();
+
+setInterval(fetchAPI, REFRESH_INTERVAL);
+
 </script>
 
 </body>

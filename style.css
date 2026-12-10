@@ -1,7 +1,4 @@
 
-
-   CONFIGURATION GENERALE
-
 * {
     margin: 0;
     padding: 0;
@@ -18,9 +15,6 @@ body {
     display: flex;
     min-height: 100vh;
 }
-
-  // BARRE LATERALE
-
 
 .sidebar {
     width: 250px;
@@ -93,10 +87,6 @@ body {
     cursor: pointer;
 }
 
-
- // CONTENU PRINCIPAL
-
-
 .main {
     flex: 1;
     min-width: 0;
@@ -134,8 +124,6 @@ body {
 .content {
     padding: 30px;
 }
-
-
 
 .coin-grid {
     display: grid;
@@ -211,10 +199,6 @@ body {
     color: #ffd1d1;
 }
 
-
-  // GRILLE DU DASHBOARD
-
-
 .dashboard-grid {
     display: grid;
     grid-template-columns: 1.7fr 1fr;
@@ -262,10 +246,6 @@ body {
     border-radius: 7px;
     cursor: pointer;
 }
-
-
-   // GRAPHIQUE
-
 
 .chart-price {
     font-size: 28px;
@@ -363,10 +343,6 @@ body {
     font-size: 10px;
 }
 
-
-   // TRANSACTIONS
-
-
 .transaction {
     display: flex;
     align-items: center;
@@ -413,10 +389,6 @@ body {
     color: #27d99a !important;
 }
 
-
-   // TABLEAU DES MARCHES
-
-
 .market {
     overflow-x: auto;
 }
@@ -444,10 +416,6 @@ body {
 .market td:first-child {
     font-weight: bold;
 }
-
-
-  // GAINS
-
 
 .earnings h3 {
     margin-bottom: 20px;
@@ -482,10 +450,6 @@ body {
     background: linear-gradient(135deg, #51428c, #8065b9);
 }
 
-
- // RESPONSIVE : TABLETTES
-
-
 @media (max-width: 1100px) {
     .sidebar {
         width: 210px;
@@ -499,10 +463,6 @@ body {
         grid-template-columns: 1fr;
     }
 }
-
-
-// RESPONSIVE : TELEPHONES
-
 
 @media (max-width: 650px) {
     .app {
@@ -540,7 +500,7 @@ body {
     .content {
         padding: 15px;
     }
- 
+
     .coin-grid {
         grid-template-columns: 1fr;
     }
