@@ -1,3 +1,4 @@
+
 package main
 
 import (
@@ -8,10 +9,27 @@ import (
 )
 
 func main() {
-	// Routes de l'API
+	// Routes des cryptomonnaies
 	http.HandleFunc("/api/markets", handlers.MarketsHandler)
 	http.HandleFunc("/api/ticker", handlers.TickerHandler)
 	http.HandleFunc("/api/candles", handlers.CandlesHandler)
+
+	// Routes des favoris
+	http.HandleFunc("/api/favorites", func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method {
+		case http.MethodGet:
+			handlers.FavoritesHandler(w, r)
+
+		case http.MethodPost:
+			handlers.AddFavoriteHandler(w, r)
+
+		case http.MethodDelete:
+			handlers.RemoveFavoriteHandler(w, r)
+
+		default:
+			http.Error(w, "Méthode non autorisée", http.StatusMethodNotAllowed)
+		}
+	})
 
 	// Démarrage du serveur
 	log.Println("CryptoDex démarre sur http://localhost:8080")
