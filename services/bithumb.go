@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"strings"
 	"time"
 )
 
@@ -23,6 +24,17 @@ type BithumbTicker struct {
 	TradePrice        float64 `json:"trade_price"`
 	SignedChangeRate  float64 `json:"signed_change_rate"`
 	AccTradeVolume24h float64 `json:"acc_trade_volume_24h"`
+}
+
+// Structure pour récupérer l'historique
+type BithumbCandle struct {
+	Market               string  `json:"market"`
+	CandleDateTimeUTC    string  `json:"candle_date_time_utc"`
+	OpeningPrice         float64 `json:"opening_price"`
+	HighPrice            float64 `json:"high_price"`
+	LowPrice             float64 `json:"low_price"`
+	TradePrice           float64 `json:"trade_price"`
+	CandleAccTradeVolume float64 `json:"candle_acc_trade_volume"`
 }
 
 // Récupérer la liste des cryptomonnaies
@@ -81,16 +93,7 @@ func GetTicker(market string) ([]BithumbTicker, error) {
 	return tickers, nil
 }
 
-type BithumbCandle struct {
-	Market               string  `json:"market"`
-	CandleDateTimeUTC    string  `json:"candle_date_time_utc"`
-	OpeningPrice         float64 `json:"opening_price"`
-	HighPrice            float64 `json:"high_price"`
-	LowPrice             float64 `json:"low_price"`
-	TradePrice           float64 `json:"trade_price"`
-	CandleAccTradeVolume float64 `json:"candle_acc_trade_volume"`
-}
-
+// Récupérer l'historique des prix
 func GetCandles(market string, count int) ([]BithumbCandle, error) {
 	apiURL := fmt.Sprintf(
 		"%s/v1/candles/days?market=%s&count=%d",
@@ -121,4 +124,28 @@ func GetCandles(market string, count int) ([]BithumbCandle, error) {
 	}
 
 	return candles, nil
+}
+
+// Rechercher une cryptomonnaie par nom ou symbole
+func SearchMarkets(query string) ([]BithumbMarket, error) {
+	markets, err := GetMarkets()
+	if err != nil {
+		return nil, err
+	}
+
+	query = strings.ToLower(strings.TrimSpace(query))
+
+	var results []BithumbMarket
+
+	for _, market := range markets {
+		name := strings.ToLower(market.EnglishName)
+		symbol := strings.ToLower(market.Market)
+
+		if strings.Contains(name, query) ||
+			strings.Contains(symbol, query) {
+			results = append(results, market)
+		}
+	}
+
+	return results, nil
 }
