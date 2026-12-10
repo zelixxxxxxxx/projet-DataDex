@@ -63,7 +63,6 @@ func CandlesHandler(w http.ResponseWriter, r *http.Request) {
 		}
 		count = value
 	}
-
 	candles, err := services.GetCandles(market, count)
 	if err != nil {
 		http.Error(w, "Impossible de récupérer l'historique", http.StatusInternalServerError)
