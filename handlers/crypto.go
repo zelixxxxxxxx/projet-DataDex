@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strconv"
 
+	"cryptodex/models"
 	"cryptodex/services"
 )
 
@@ -24,6 +25,7 @@ func MarketsHandler(w http.ResponseWriter, r *http.Request) {
 
 	sendJSON(w, markets)
 }
+
 // Récupérer le prix d'une cryptomonnaie
 func TickerHandler(w http.ResponseWriter, r *http.Request) {
 	market := r.URL.Query().Get("market")
@@ -71,3 +73,54 @@ func CandlesHandler(w http.ResponseWriter, r *http.Request) {
 	sendJSON(w, candles)
 }
 
+// Récupérer la liste des favoris
+func FavoritesHandler(w http.ResponseWriter, r *http.Request) {
+	favorites, err := services.GetFavorites()
+	if err != nil {
+		http.Error(w, "Impossible de récupérer les favoris", http.StatusInternalServerError)
+		return
+	}
+
+	sendJSON(w, favorites)
+}
+
+// Ajouter un favori
+func AddFavoriteHandler(w http.ResponseWriter, r *http.Request) {
+	var favorite models.Favorite
+
+	err := json.NewDecoder(r.Body).Decode(&favorite)
+	if err != nil || favorite.Market == "" {
+		http.Error(w, "Marché invalide", http.StatusBadRequest)
+		return
+	}
+
+	err = services.AddFavorite(favorite.Market)
+	if err != nil {
+		http.Error(w, "Impossible d'ajouter le favori", http.StatusInternalServerError)
+		return
+	}
+
+	sendJSON(w, map[string]string{
+		"message": "Favori ajouté",
+	})
+}
+
+// Supprimer un favori
+func RemoveFavoriteHandler(w http.ResponseWriter, r *http.Request) {
+	market := r.URL.Query().Get("market")
+
+	if market == "" {
+		http.Error(w, "Marché obligatoire", http.StatusBadRequest)
+		return
+	}
+
+	err := services.RemoveFavorite(market)
+	if err != nil {
+		http.Error(w, "Impossible de supprimer le favori", http.StatusInternalServerError)
+		return
+	}
+
+	sendJSON(w, map[string]string{
+		"message": "Favori supprimé",
+	})
+}
