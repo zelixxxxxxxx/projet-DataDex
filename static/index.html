@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cryptonix Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+
+        <div class="logo">🌐 Cryptonix</div>
+
+        <nav>
+            <a class="active" href="#">▦ Dashboard</a>
+            <a href="#">⌁ Portfolio</a>
+            <a href="#">▤ Actif</a>
+            <a href="#">♙ Wallet</a>
+            <a href="#">▱ Transaction</a>
+            <a href="#">♧ Data API</a>
+            <a href="#">◎ Staking Calculator</a>
+        </nav>
+
+        <div class="premium">
+            <div class="medal">🏅</div>
+            <h3>Unlock Premium</h3>
+            <p>Upgrade for advanced<br>analytics on audience</p>
+            <button>Upgrade Now</button>
+        </div>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <h1>Dashboard</h1>
+
+            <div class="profile">
+                <button>⌕</button>
+                <button>♧</button>
+                <button>👨🏻‍💼</button>
+            </div>
+        </header>
+
+        <section class="content">
+
+            <div class="recherche-site">
+                <input id="recherche-crypto" type="search" placeholder="Rechercher une cryptomonnaie...">
+                <span id="etat-chargement">Connexion à Binance...</span>
+            </div>
+
+            <div class="coin-grid" id="coin-grid"></div>
+
+            <div class="dashboard-grid">
+
+                <section class="panel chart-panel">
+
+                    <div class="section-header">
+                        <div>
+                            <p class="muted" id="last-update">Dernière mise à jour</p>
+                            <h3 id="chart-name">Bitcoin (BTC)</h3>
+                        </div>
+
+                        <div class="filters">
+                            <button id="periode">24H⌄</button>
+                            <button>EUR⌄</button>
+                        </div>
+                    </div>
+
+                    <h2 class="chart-price">
+                        <span id="chart-price">--</span>
+                        <small id="chart-change"></small>
+                    </h2>
+
+                    <div class="chart">
+                        <div class="prices" id="chart-prices"></div>
+
+                        <div class="chart-content">
+                            <div class="lines">
+                                <i></i><i></i><i></i><i></i><i></i>
+                            </div>
+                            <div class="candles" id="candles"></div>
+                        </div>
+
+                        <div class="months">
+                            <span>J-30</span>
+                            <span>J-25</span>
+                            <span>J-20</span>
+                            <span>J-15</span>
+                            <span>J-10</span>
+                            <span>J-5</span>
+                            <span>Aujourd'hui</span>
+                        </div>
+                    </div>
+
+                </section>
+
+                <section class="panel transactions">
+                    <div class="section-header">
+                        <h3>Informations</h3>
+                    </div>
+                    <div id="transactions"></div>
+                </section>
+
+                <section class="panel market">
+
+                    <div class="section-header">
+                        <h3>Marché des cryptomonnaies</h3>
+
+                        <div class="filters">
+                            <button id="filtre-tout">All</button>
+                            <button id="filtre-hausse">Hausse</button>
+                            <button id="filtre-baisse">Baisse</button>
+                        </div>
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Actif</th>
+                                <th>Catégorie</th>
+                                <th>Prix</th>
+                                <th>Volume 24h</th>
+                                <th>Variation 24h</th>
+                            </tr>
+                        </thead>
+                        <tbody id="market-body"></tbody>
+                    </table>
+
+                </section>
+
+                <section class="panel earnings">
+
+                    <h3>Portefeuille personnel</h3>
+
+                    <div class="earning-card holding">
+                        <p>Valeur du portefeuille</p>
+                        <h2 id="holding">Non disponible</h2>
+                        <span>EUR</span>
+                    </div>
+
+                    <div class="earning-card profits">
+                        <p>Favoris enregistrés</p>
+                        <h2 id="profits">0</h2>
+                        <span>Cryptomonnaies</span>
+                    </div>
+
+                </section>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
