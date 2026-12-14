@@ -24,6 +24,8 @@
             <a href="#">▱ Transaction</a>
             <a href="#">♧ Data API</a>
             <a href="#">◎ Staking Calculator</a>
+            <a class="page" href="apropos.html">ⓘ À propos</a>
+            <a class="page" href="recherche.html">⌕ Recherche</a>
         </nav>
 
         <div class="premium">
@@ -43,7 +45,6 @@
             <h1>Dashboard</h1>
 
             <div class="profile">
-                <input type="search" id="search" placeholder="Rechercher (BTC, ETH...)" style="display:none">
                 <button id="search-btn">⌕</button>
                 <button id="bell-btn">♧</button>
                 <button id="account-btn">👨🏻‍💼</button>
@@ -393,7 +394,7 @@ const VIEWS = [
     ["Mon compte",         ["#account-page"]]
 ];
 const ALL = ["#coin-grid", ".chart-panel", ".transactions", ".market", ".earnings", "#api-page", "#staking-page", "#account-page"];
-const links = document.querySelectorAll(".sidebar nav a");
+const links = document.querySelectorAll(".sidebar nav a:not(.page)");
 
 function showView(index) {
     const [title, visible] = VIEWS[index];
@@ -424,13 +425,10 @@ calcStaking();
 let category = "All";
 
 function filterMarket() {
-    const q = $("search").value.trim().toLowerCase();
     let count = 0;
     document.querySelectorAll("#market-body tr").forEach(tr => {
-        const symbol = tr.cells[0].textContent.trim().split(" ").pop();
-        const text = (symbol + " " + (NAMES[symbol] || "")).toLowerCase();
         const okCategory = category === "All" || tr.cells[1].textContent === category;
-        const show = text.includes(q) && okCategory;
+        const show = okCategory;
         tr.style.display = show ? "" : "none";
         if (show) count++;
     });
@@ -454,15 +452,7 @@ $("view-all").addEventListener("click", () => showView(4));
 $("upgrade-btn").addEventListener("click", () => alert("Offre Premium : bientôt disponible."));
 $("bell-btn").addEventListener("click", () => alert("Aucune notification."));
 
-$("search-btn").addEventListener("click", () => {
-    $("search").style.display = "";
-    $("search").focus();
-});
-
-$("search").addEventListener("input", () => {
-    showView(2); // vue Asset : le tableau des marchés
-    filterMarket();
-});
+$("search-btn").addEventListener("click", () => { location.href = "recherche.html"; });
 
 function showPseudo(name) {
     $("pseudo").value = name;
