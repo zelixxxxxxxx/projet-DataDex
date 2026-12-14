@@ -575,7 +575,7 @@ body {
 .recherche-site input {
     width: min(100%, 420px);
     padding: 13px 16px;
-    color: #fff;
+    color: #fff; 
     background: #151e32;
     border: 1px solid #34415b;
     border-radius: 9px;
