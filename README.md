@@ -35,3 +35,4 @@ Bithumb : https://api.bithumb.com
 Le dashboard charge les marchés KRW et actualise les données périodiquement.
 Les transactions et les montants de portefeuille personnels ne sont pas fournis par cette API et ne sont donc pas simulés.
 >>>>>>>
+Réalisé Par Rayane Toure et Mathys Durand 
