@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cryptonix - Recherche</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar">
+        <div class="logo">🌐 Cryptonix</div>
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="apropos.html">À propos</a>
+            <a class="active" href="recherche.html">Recherche</a>
+        </nav>
+    </aside>
+    <main class="main">
+        <header class="topbar"><h1>Recherche</h1></header>
+        <section class="content">
+            <section class="panel">
+                <input type="search" id="search" placeholder="Rechercher (BTC, Ethereum...)">
+                <p id="status">Chargement...</p>
+                <table>
+                    <thead><tr><th>Asset</th><th>Prix</th><th>Variation du jour</th></tr></thead>
+                    <tbody id="results"></tbody>
+                </table>
+            </section>
+        </section>
+    </main>
+</div>
+<script>
+const NAMES = { BTC: "Bitcoin", ETH: "Ethereum", SOL: "Solana" };
+const input = document.getElementById("search");
+const status = document.getElementById("status");
+let rows = [];
+
+async function getJSON(url) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return res.json();
+}
+
+function render() {
+    const q = input.value.trim().toLowerCase();
+    const found = rows.filter(r => (r.symbol + " " + NAMES[r.symbol]).toLowerCase().includes(q));
+    document.getElementById("results").innerHTML = found.map(r => `
+        <tr>
+            <td>${NAMES[r.symbol]} (${r.symbol})</td>
+            <td>${r.price.toLocaleString("fr-FR", { style: "currency", currency: "EUR" })}</td>
+            <td class="${r.change < 0 ? "red" : "green"}">${r.change.toFixed(2)}%</td>
+        </tr>`).join("");
+    status.textContent = found.length ? "" : "Aucun résultat.";
+}
+
+async function load() {
+    try {
+        const markets = Object.keys(NAMES).map(s => "KRW-" + s).join(",");
+        const [tickers, fx] = await Promise.all([
+            getJSON("https://api.bithumb.com/v1/ticker?markets=" + markets),
+            getJSON("https://api.frankfurter.dev/v1/latest?base=KRW&symbols=EUR")
+        ]);
+        rows = tickers.map(t => ({
+            symbol: t.market.split("-")[1],
+            price: t.trade_price * fx.rates.EUR,
+            change: t.signed_change_rate * 100
+        }));
+        render();
+    } catch (err) {
+        status.textContent = "Erreur : " + err.message;
+    }
+}
+
+input.addEventListener("input", render);
+load();
+</script>
+</body>
+</html>
